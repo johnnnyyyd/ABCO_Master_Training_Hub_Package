@@ -1,0 +1,473 @@
+
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ABCO Dismantling Training Command Center</title>
+<style>
+  :root{--red:#e74c3c;--dk:#2c3e50;--md:#34495e;--lt:#f8f9fa}
+  *{box-sizing:border-box}body{margin:0;font-family:Inter,Arial,Helvetica,sans-serif;background:linear-gradient(135deg,var(--dk),var(--md));color:#1b1f23}
+  header{padding:16px 20px;background:#111;color:#fff;border-bottom:3px solid var(--red)}
+  header .meta{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  header .badge{background:var(--red);color:#fff;padding:4px 10px;border-radius:12px;font-size:12px;font-weight:700}
+  .wrap{max-width:1300px;margin:0 auto;padding:20px}
+  .tabs{display:flex;gap:6px;overflow:auto;background:rgba(255,255,255,.05);padding:6px;border-radius:10px}
+  .tabs button{border:0;background:transparent;color:#fff;padding:10px 14px;border-bottom:3px solid transparent;font-weight:700;cursor:pointer;white-space:nowrap;border-radius:8px}
+  .tabs button.active{background:rgba(255,255,255,.1);border-color:var(--red)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px;margin-top:16px}
+  .card{background:linear-gradient(180deg,#fff,#f5f7fb);border-radius:14px;padding:16px;border:1px solid #e6e8ef;box-shadow:0 6px 18px rgba(0,0,0,.08)}
+  .card h3{margin:0 0 6px 0}
+  .pill{display:inline-block;padding:2px 8px;border-radius:10px;background:#eef1f7;color:#333;font-size:12px;font-weight:700;margin-right:6px}
+  .btn{display:inline-block;background:var(--red);color:#fff;border:0;padding:8px 12px;border-radius:10px;cursor:pointer;font-weight:700}
+  .btn.ghost{background:#111;border:1px solid #333}
+  .section{display:none;margin-top:18px}
+  .section.active{display:block}
+  .row{display:flex;gap:16px;flex-wrap:wrap}
+  .col{flex:1 1 360px}
+  .searchbar{display:flex;gap:8px;margin:16px 0}
+  input[type="search"]{flex:1;padding:12px 14px;border-radius:10px;border:1px solid #d1d5db;font-size:16px}
+  .list{list-style:none;margin:0;padding:0}
+  .list li{padding:10px 10px;border-bottom:1px dashed #e2e4ea;display:flex;align-items:flex-start;gap:10px}
+  .list li:last-child{border-bottom:0}
+  .k{font-weight:700;width:190px;color:#444}
+  .v{flex:1;color:#333}
+  .hl{background:#fff1ef;border-left:4px solid var(--red);padding:10px;border-radius:10px}
+  .modal{position:fixed;inset:0;background:rgba(0,0,0,.75);display:none;align-items:center;justify-content:center;padding:16px;z-index:1000}
+  .modal.open{display:flex}
+  .sheet{background:#fff;max-width:980px;width:100%;border-radius:14px;overflow:auto;max-height:90vh;border:2px solid #111}
+  .sheet header{display:flex;justify-content:space-between;align-items:center;background:#111;color:#fff;padding:12px 14px;border:0}
+  .sheet .body{padding:16px}
+  .chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+  .chip{background:#eef1f7;color:#333;border-radius:999px;padding:4px 8px;font-size:12px;font-weight:700}
+  .kbd{font-family:ui-monospace,Menlo,Consolas,monospace;background:#111;color:#fff;padding:2px 6px;border-radius:6px}
+  .small{font-size:12px;color:#666}
+  footer{color:#c9d1d9;text-align:center;padding:24px}
+</style>
+</head>
+<body>
+<header>
+  <div class="meta">
+    <div><strong>A‑ABCO Fridley Auto Parts</strong> — Dismantling Training Command Center</div>
+    <span class="badge">Live Build – Local HTML</span>
+  </div>
+  <div class="small" style="margin-top:6px;opacity:.8">Covers complete dismantling flow, decision trees, inspection/grading, and QA standards. Search is global.</div>
+</header>
+
+<div class="wrap">
+
+  <div class="tabs" id="tabs">
+    <button class="active" data-id="flow">Vehicle Dismantling Flow</button>
+    <button data-id="drivetrain">Drivetrain Decision Trees</button>
+    <button data-id="body">Body/Glass/Trim</button>
+    <button data-id="tires">Tire & Rim</button>
+    <button data-id="qc">Quality & Documentation</button>
+    <button data-id="sops">SOP Library</button>
+    <button data-id="search">Global Search</button>
+  </div>
+
+  <!-- Flow -->
+  <section id="flow" class="section active">
+    <div class="grid" id="flowGrid"></div>
+  </section>
+
+  <!-- Drivetrain -->
+  <section id="drivetrain" class="section">
+    <div class="row">
+      <div class="col card">
+        <h3>When key is present and vehicle starts</h3>
+        <div class="chips"><span class="chip">Startup</span><span class="chip">Idle</span><span class="chip">Smoke</span><span class="chip">Cooling</span></div>
+        <ul class="list" id="dt1"></ul>
+        <button class="btn" data-open="dt1-full">Open full tree</button>
+      </div>
+      <div class="col card">
+        <h3>No key present</h3>
+        <div class="chips"><span class="chip">Jump Box</span><span class="chip">Compression Test</span><span class="chip">Fuel & Fluids</span></div>
+        <ul class="list" id="dt2"></ul>
+        <button class="btn" data-open="dt2-full">Open full tree</button>
+      </div>
+      <div class="col card">
+        <h3>Key present but won’t start</h3>
+        <div class="chips"><span class="chip">No Crank</span><span class="chip">Cranks/No Start</span><span class="chip">Slow Crank</span></div>
+        <ul class="list" id="dt3"></ul>
+        <button class="btn" data-open="dt3-full">Open full tree</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Body/Glass/Trim -->
+  <section id="body" class="section">
+    <div class="grid" id="bodyGrid"></div>
+  </section>
+
+  <!-- Tire & Rim -->
+  <section id="tires" class="section">
+    <div class="row">
+      <div class="col card">
+        <h3>Tire inspection & grading</h3>
+        <ul class="list" id="tireList"></ul>
+      </div>
+      <div class="col card">
+        <h3>Rim/wheel inspection & grading</h3>
+        <ul class="list" id="rimList"></ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- Quality & Documentation -->
+  <section id="qc" class="section">
+    <div class="grid" id="qcGrid"></div>
+  </section>
+
+  <!-- SOP Library -->
+  <section id="sops" class="section">
+    <div class="card">
+      <h3>Core SOPs</h3>
+      <p class="small">These are ready to link to your Google Docs. For now they open local checklists in modals.</p>
+      <div class="grid" id="sopGrid"></div>
+    </div>
+  </section>
+
+  <!-- Search -->
+  <section id="search" class="section">
+    <div class="card">
+      <h3>Global search</h3>
+      <div class="searchbar">
+        <input id="q" type="search" placeholder="Search phases, steps, tests, grades, or SOPs">
+        <button class="btn" id="doSearch">Search</button>
+      </div>
+      <div id="results"></div>
+    </div>
+  </section>
+</div>
+
+<!-- Modal -->
+<div class="modal" id="modal">
+  <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+    <header>
+      <div id="mTitle">Details</div>
+      <button class="btn ghost" id="mClose">Close</button>
+    </header>
+    <div class="body" id="mBody"></div>
+  </div>
+</div>
+
+<footer>ABCO Fridley Auto Parts — Training Command Center</footer>
+
+<script>
+// Data assembled from your internal manuals
+const FLOW = [
+  {phase:"Pre‑Dismantling Setup", items:[
+    "Assign vehicle to Store 1 or Building 4 per manager request",
+    "Loader moves vehicle to bay; position on hoist with clear workspace",
+    "Verify VIN vs stock; confirm parts list and special instructions",
+    "Mark key presence/absence on paperwork"
+  ]},
+  {phase:"Initial Inspection & Safety", items:[
+    "360° walk‑around, damage coding with ARA standards",
+    "Interior valuable item search; document and submit findings",
+    "Battery disconnect where required; verify PPE and safety flags"
+  ]},
+  {phase:"Drivetrain Testing & Evaluation", items:[
+    "Power check: dashboard lights, radio, HVAC, windows",
+    "Engine tests: startup/idle sounds, smoke color, temp and fan operation",
+    "Transmission tests: gear engagement P‑R‑N‑D‑L; shift quality; slip test"
+  ]},
+  {phase:"Fluid Removal & Hazardous Materials", items:[
+    "Assess engine oil, ATF, coolant for contamination and condition",
+    "Drain oil, ATF, coolant, brake fluid, PS fluid, washer, and fuel in order",
+    "Battery evaluation and routing to charge, conditional, or scrap"
+  ]},
+  {phase:"High‑Value Component Removal", items:[
+    "Engine: verify drains, disconnects, mounts; lift with hoist; tag and send to QA",
+    "Transmission: driveshaft/CV off, cooler lines, electrical, crossmember, remove with jack",
+    "Modules: ECU/PCM/TCM/SRS/infotainment with anti‑static handling, label and store"
+  ]},
+  {phase:"Body Component Processing", items:[
+    "Dry clean with microfiber; inspect and grade before removal",
+    "Removal order: doors, hood/trunk, fenders, bumpers; disconnect lighting",
+    "Protective packaging: bubble wrap with 3–4 inch overlap; no ground contact"
+  ]},
+  {phase:"Wheel & Tire Processing", items:[
+    "Correct lug pattern tools; safe transport to tire bay",
+    "Tires: DOT date, tread depth in 3 lanes around circumference; grade A/B/C/Reject",
+    "Rims: check cracks, straightness (spin), runout; consider alloy/steel/chrome criteria"
+  ]},
+  {phase:"Mechanical Salvage", items:[
+    "Suspension: leaks, damping, bushings, play checks",
+    "Brakes: caliper function, rotor thickness/warpage, pad material, ABS checks",
+    "Exhaust: cat serials; precious metal; sort stainless",
+    "Cooling: radiators leak test, fans, pumps, hoses"
+  ]},
+  {phase:"Quality Control & Documentation", items:[
+    "Apply grading standards for engine, trans, and body",
+    "Route to QA room by component size; reinspect and confirm grade",
+    "Complete inventory entry with condition codes and pricing prep"
+  ]},
+  {phase:"Scrap Processing & Completion", items:[
+    "Separate aluminum, copper, steel, stainless, cast iron",
+    "Handle airbags, mercury, refrigerant, used fluids, batteries per regulation",
+    "Final frame prep and documentation; bay cleanup and reset"
+  ]},
+];
+
+const DT1 = [
+  "Key ON: confirm dash lights; check radio, HVAC, windows",
+  "Start; idle ≥90 sec; assess timing chain rattle, valvetrain tick, deep knock",
+  "Exhaust smoke: none=ideal; blue=oil; white=coolant; black=rich",
+  "Cooling: temperature rise normal; fans cycle; no overheat",
+  "AT: Immediate gear engagement; smooth shifts; no slip | MT: clutch feel, synchros, gear hold",
+  "Grade A requires clean start, stable idle, no severe codes, smooth trans, clean cooling"
+];
+const DT2 = [
+  "Apply jump box; verify electrical response and OBD comms",
+  "Mandatory compression test: all plugs out; WOT; record PSI per cylinder",
+  "Normal 125–160 PSI; min 100; ≤25% variation",
+  "Fuel rail check at Schrader; pump sound; basic fluid analysis (oil/ATF/coolant)",
+  "Manual rotation by breaker bar if needed; check for binding"
+];
+const DT3 = [
+  "No Crank: verify ≥12.4V; load test; cables/grounds; starter relay and motor; safety switches",
+  "Cranks/No Start: starting fluid test; fuel pressure; spark verification; coils/wires/sensors",
+  "Slow Crank: battery/ground/engine mechanical resistance review",
+  "Determine fix or downgrade grade; document results"
+];
+
+const BODY = [
+  {title:"Exterior Painted Panels", bullets:[
+    "Clean dry inspection; lighting; map dents/scratches with ARA codes",
+    "Assign grade before removal; protect edges; install protective wrap"
+  ]},
+  {title:"Glass Components", bullets:[
+    "Pre‑removal damage check; correct tools to avoid breakage",
+    "Store in vertical sleeves; follow accept/reject criteria"
+  ]},
+  {title:"Plastic & Trim", bullets:[
+    "Check clip points and tabs; avoid stress whitening",
+    "Package to prevent scuffs; inventory small clips"
+  ]},
+  {title:"Interior Components", bullets:[
+    "Seats: disconnect power/airbags first; bolt removal",
+    "Dash/trim: avoid cracking; organize by location; tag fasteners"
+  ]},
+];
+
+const TIRES = {
+  tire:[
+    "Read DOT date code (last 4 digits week/year); age policy: 0–6y full inspect; 7–10y max Grade C; >10y reject",
+    "Measure tread at inside/center/outside around the tire; lowest reading sets grade",
+    "Grades: A ≥ 8/32; B 6/32–7/32; C 4/32–5/32; Reject < 4/32"
+  ],
+  rim:[
+    "Check cracks at stress points; spin for straightness; measure lateral/radial runout",
+    "Alloy: crack/corrosion; Steel: rust/dent repairability; Chrome: pitting/base metal"
+  ]
+};
+
+const QC = [
+  {group:"Engine Grading", lines:[
+    "A: starts cleanly, no smoke, passes tests, clean fluids",
+    "B: minor issues/codes, slightly dirty fluids",
+    "C: repairable with significant issues",
+    "Reject: internal damage, no compression, contaminated fluids"
+  ]},
+  {group:"Transmission Grading", lines:[
+    "A: smooth all gears, clean fluid, no abnormal noises",
+    "B: slight delay/slip or minor codes",
+    "C: harsh shifts/burnt fluid/engagement issues",
+    "Reject: no engagement, metal in fluid, case damage"
+  ]},
+  {group:"Body Grading", lines:[
+    "A: minimal damage, excellent paint, alignment",
+    "B: minor damage, good paint, small repairs OK",
+    "C: moderate damage/paint issues; repairable",
+    "Reject: structural/excessive rust/unrepairable"
+  ]}
+];
+
+const SOPS = [
+  {name:"Daily Hoist Inspection", ref:"hoist-check", fields:[
+    ["Hydraulic Fluid Level","OK / Needs Attention"],
+    ["Safety Locks","Functional / Issue Found"]
+  ]},
+  {name:"Engine Crane Inspection", ref:"crane-check", fields:[
+    ["Hydraulic Pump","OK / Issue"],
+    ["Hook & Chain","Good / Worn"]
+  ]},
+  {name:"Forklift Daily Inspection", ref:"forklift-check", fields:[
+    ["Engine Oil Level","OK / Low"],
+    ["Tire Condition","Good / Worn"]
+  ]},
+  {name:"Bay Reset Checklist", ref:"bay-reset", fields:[
+    ["Spill cleanup","Complete / Incomplete"],
+    ["Tools returned","Yes / No"]
+  ]}
+];
+
+// Render helpers
+function el(tag, attrs={}, children=[]) {
+  const e = document.createElement(tag);
+  Object.entries(attrs).forEach(([k,v]) => e.setAttribute(k,v));
+  (Array.isArray(children)?children:[children]).forEach(c => {
+    if(c==null) return;
+    e.appendChild(typeof c === "string" ? document.createTextNode(c) : c);
+  });
+  return e;
+}
+
+function renderFlow() {
+  const host = document.getElementById('flowGrid');
+  host.innerHTML = "";
+  FLOW.forEach((ph,idx) => {
+    const card = el('div',{class:'card'});
+    card.append(
+      el('h3',{},`${String(idx+1).padStart(2,'0')} — ${ph.phase}`),
+      el('ul',{class:'list'}, ph.items.map(i => el('li',{},[el('span',{class:'k'},'Step'), el('div',{class:'v'},i)]))),
+      el('div',{},el('button',{class:'btn', 'data-open':`flow-${idx}`},'Open quick checklist'))
+    );
+    host.append(card);
+  });
+}
+
+function renderDT() {
+  const m1 = document.getElementById('dt1'); m1.innerHTML = "";
+  DT1.forEach((s,i)=>m1.appendChild(el('li',{},[el('span',{class:'k'},`T${i+1}`),el('div',{class:'v'},s)])));
+  const m2 = document.getElementById('dt2'); m2.innerHTML = "";
+  DT2.forEach((s,i)=>m2.appendChild(el('li',{},[el('span',{class:'k'},`N${i+1}`),el('div',{class:'v'},s)])));
+  const m3 = document.getElementById('dt3'); m3.innerHTML = "";
+  DT3.forEach((s,i)=>m3.appendChild(el('li',{},[el('span',{class:'k'},`K${i+1}`),el('div',{class:'v'},s)])));
+}
+
+function renderBody() {
+  const host = document.getElementById('bodyGrid');
+  host.innerHTML = "";
+  BODY.forEach((b,idx)=>{
+    const card = el('div',{class:'card'});
+    card.append(
+      el('h3',{},`${b.title}`),
+      el('ul',{class:'list'}, b.bullets.map((t,i)=>el('li',{},[el('span',{class:'k'},`Item ${i+1}`), el('div',{class:'v'},t)]))),
+      el('div',{},el('button',{class:'btn','data-open':`body-${idx}`},'Open quick checklist'))
+    );
+    host.append(card);
+  });
+}
+
+function renderQC() {
+  const host = document.getElementById('qcGrid');
+  host.innerHTML = "";
+  QC.forEach((q)=>{
+    const card = el('div',{class:'card'});
+    card.append(
+      el('h3',{},q.group),
+      el('ul',{class:'list'}, q.lines.map((t,i)=>el('li',{},[el('span',{class:'k'},`Rule ${i+1}`), el('div',{class:'v'},t)])))
+    );
+    host.append(card);
+  });
+}
+
+function renderSOPs() {
+  const host = document.getElementById('sopGrid');
+  host.innerHTML = "";
+  SOPS.forEach(s=>{
+    const card = el('div',{class:'card'});
+    card.append(
+      el('h3',{},s.name),
+      el('p',{class:'small'},'Tap to fill during shift; can be wired to Google Forms later.'),
+      el('button',{class:'btn','data-open':`sop-${s.ref}`},'Open form')
+    );
+    host.append(card);
+  });
+}
+
+// Modal mechanics
+const modal = document.getElementById('modal');
+const mTitle = document.getElementById('mTitle');
+const mBody  = document.getElementById('mBody');
+document.getElementById('mClose').onclick = ()=>modal.classList.remove('open');
+modal.addEventListener('click',e=>{ if(e.target===modal) modal.classList.remove('open'); });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape') modal.classList.remove('open'); });
+
+function openModal(title, bodyHTML) {
+  mTitle.textContent = title;
+  mBody.innerHTML = bodyHTML;
+  modal.classList.add('open');
+}
+
+function checklistHTML(title, items) {
+  const rows = items.map((t,i)=>`<tr><td>${i+1}</td><td>${t}</td><td><input type="checkbox"></td><td><input placeholder="Notes"></td></tr>`).join('');
+  return `<div class="hl" style="margin-bottom:12px"><strong>${title}</strong></div>
+          <table style="width:100%;border-collapse:collapse">
+            <thead><tr><th style="text-align:left">#</th><th style="text-align:left">Item</th><th>Done</th><th>Notes</th></tr></thead>
+            <tbody>${rows}</tbody>
+          </table>`;
+}
+
+// Button router
+document.addEventListener('click', (e)=>{
+  const btn = e.target.closest('button[data-open]');
+  if(!btn) return;
+  const id = btn.getAttribute('data-open');
+  if(id.startsWith('flow-')){
+    const idx = +id.split('-')[1];
+    openModal(FLOW[idx].phase, checklistHTML('Quick Checklist', FLOW[idx].items));
+  } else if(id.startsWith('body-')) {
+    const idx = +id.split('-')[1];
+    openModal(BODY[idx].title, checklistHTML('Quick Checklist', BODY[idx].bullets));
+  } else if(id==='dt1-full') {
+    openModal('Decision Tree — Key Present & Starts', checklistHTML('Steps', DT1));
+  } else if(id==='dt2-full') {
+    openModal('Decision Tree — No Key Present', checklistHTML('Steps', DT2));
+  } else if(id==='dt3-full') {
+    openModal('Decision Tree — Key Present but Won’t Start', checklistHTML('Steps', DT3));
+  } else if(id.startsWith('sop-')){
+    const ref = id.split('-')[1];
+    const sop = SOPS.find(x=>x.ref===ref);
+    const items = sop.fields.map(([k,v])=>`${k} — ${v}`);
+    openModal(sop.name, checklistHTML('Fields', items));
+  }
+});
+
+// Tabs
+document.getElementById('tabs').addEventListener('click', (e)=>{
+  const b = e.target.closest('button[data-id]');
+  if(!b) return;
+  document.querySelectorAll('.tabs button').forEach(x=>x.classList.remove('active'));
+  b.classList.add('active');
+  const id = b.getAttribute('data-id');
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+  if(id==='flow') renderFlow();
+  if(id==='drivetrain') renderDT();
+  if(id==='body') renderBody();
+  if(id==='qc') renderQC();
+  if(id==='sops') renderSOPs();
+});
+
+// Search
+const INDEX = [];
+FLOW.forEach((ph,i)=>ph.items.forEach(t=>INDEX.push({type:'Flow', key:ph.phase, text:t})));
+DT1.forEach(t=>INDEX.push({type:'Drivetrain – Key Starts', key:'DT1', text:t}));
+DT2.forEach(t=>INDEX.push({type:'Drivetrain – No Key', key:'DT2', text:t}));
+DT3.forEach(t=>INDEX.push({type:'Drivetrain – No Start', key:'DT3', text:t}));
+BODY.forEach(b=>b.bullets.forEach(t=>INDEX.push({type:'Body', key:b.title, text:t})));
+TIRES.tire.forEach(t=>INDEX.push({type:'Tire', key:'Tire Grading', text:t}));
+TIRES.rim.forEach(t=>INDEX.push({type:'Rim', key:'Rim Grading', text:t}));
+QC.forEach(q=>q.lines.forEach(t=>INDEX.push({type:q.group, key:'QC', text:t})));
+SOPS.forEach(s=>s.fields.forEach(([k,v])=>INDEX.push({type:'SOP', key:s.name, text:`${k}: ${v}`})));
+
+document.getElementById('doSearch').addEventListener('click', runSearch);
+document.getElementById('q').addEventListener('keydown', e=>{ if(e.key==='Enter') runSearch(); });
+function runSearch(){
+  const q = document.getElementById('q').value.trim().toLowerCase();
+  const box = document.getElementById('results');
+  if(!q){ box.innerHTML = '<p class="small">Enter a term.</p>'; return; }
+  const hits = INDEX.filter(r => r.text.toLowerCase().includes(q) || r.key.toLowerCase().includes(q) || r.type.toLowerCase().includes(q));
+  if(!hits.length){ box.innerHTML = '<div class="hl">No results.</div>'; return; }
+  box.innerHTML = '<div class="small" style="margin-bottom:8px">'+hits.length+' results</div>' + hits.map(h=>`<div class="card"><div class="chips"><span class="chip">${h.type}</span><span class="chip">${h.key}</span></div><div>${h.text}</div></div>`).join('');
+}
+
+// Initial
+renderFlow();
+</script>
+</body>
+</html>

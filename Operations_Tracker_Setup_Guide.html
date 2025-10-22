@@ -1,0 +1,342 @@
+
+<!doctype html><html lang='en'><head><meta charset='utf-8'><title>Operations Tracker Setup Guide</title><style>body{font-family: sans-serif; padding:20px;} pre{background:#f5f5f5;padding:15px;border-radius:8px;overflow:auto;font-size:12px;}h1{color:#c0392b;}</style></head><body>
+<h1>Operations Tracker Setup Guide</h1>
+<pre>
+ABCO FRIDLEY AUTO PARTS - TRACKING SYSTEM SETUP GUIDE
+Production Manager: Jonathan
+Created: October 15, 2025
+
+===========================================
+WHAT YOU NOW HAVE
+===========================================
+
+I&#x27;ve created a complete operations tracking system that answers the questions you couldn&#x27;t answer before:
+
+OLD WAY (What you couldn&#x27;t see):
+❌ Who&#x27;s completed training? (No visibility)
+❌ Are inspections getting done? (Hope and pray)
+❌ Which employees need help? (React after problems)
+❌ Is quality improving? (Gut feel only)
+❌ Where are bottlenecks? (Complaints tell you)
+
+NEW WAY (What you can now track):
+✅ Training completion % by employee and position
+✅ Daily equipment inspection compliance rate
+✅ Quality grades (A/B/C/Reject) by dismantler
+✅ Production metrics - parts per hour by employee
+✅ Safety incidents with root cause analysis
+✅ Correlation between training and performance
+
+===========================================
+5 CSV FILES CREATED - READY TO IMPORT
+===========================================
+
+File 1: ABCO_Training_Tracker.csv
+   - Tracks every training module by employee
+   - Shows completion %, overdue training, next required training
+   - Pre-loaded with example employees
+
+File 2: ABCO_Equipment_Inspections.csv
+   - Daily inspection log for hoists, forklifts, cranes
+   - Pass/Fail status, issues found, resolution tracking
+   - Calculates compliance rate
+
+File 3: ABCO_Quality_Metrics.csv
+   - Every part inspected with grade (A/B/C/Reject)
+   - Links dismantler to quality performance
+   - Tracks customer complaints and rework
+
+File 4: ABCO_Production_Metrics.csv
+   - Daily production by employee (vehicles, parts, hours)
+   - Parts per hour calculation
+   - Identifies top performers and needs improvement
+
+File 5: ABCO_Safety_Incidents.csv
+   - All incidents, near misses, and safety issues
+   - Root cause analysis and corrective actions
+   - Tracks days since last injury
+
+===========================================
+HOW TO SET UP IN GOOGLE SHEETS (10 MINUTES)
+===========================================
+
+STEP 1: CREATE NEW GOOGLE SHEET
+1. Go to sheets.google.com
+2. Click &quot;Blank&quot; to create new spreadsheet
+3. Name it: &quot;Abco Operations Tracker - MASTER&quot;
+
+STEP 2: IMPORT YOUR 5 CSV FILES
+1. In your new sheet, click &quot;File&quot; → &quot;Import&quot;
+2. Click &quot;Upload&quot; tab
+3. Upload &quot;ABCO_Training_Tracker.csv&quot;
+4. Select &quot;Insert new sheet(s)&quot; 
+5. Click &quot;Import data&quot;
+6. Repeat for all 5 CSV files
+
+You&#x27;ll now have 6 tabs:
+- Sheet1 (we&#x27;ll make this the Dashboard)
+- ABCO_Training_Tracker
+- ABCO_Equipment_Inspections
+- ABCO_Quality_Metrics
+- ABCO_Production_Metrics
+- ABCO_Safety_Incidents
+
+STEP 3: BUILD YOUR DASHBOARD (Sheet1)
+Rename &quot;Sheet1&quot; to &quot;DASHBOARD&quot;
+
+Copy/paste this into your Dashboard tab:
+
+Row 1-3: HEADER
+A1: &quot;ABCO FRIDLEY AUTO PARTS - OPERATIONS COMMAND CENTER&quot;
+A2: &quot;Production Manager: Jonathan&quot;
+A3: &quot;Last Updated: [Leave blank - will auto-fill]&quot;
+
+Row 5-15: KEY METRICS (These will auto-calculate)
+
+A5: &quot;TRAINING COMPLIANCE&quot;
+B5: =COUNTIF(ABCO_Training_Tracker!S:S,&quot;&gt;=80%&quot;)/COUNTA(ABCO_Training_Tracker!A:A)-1
+   (This counts employees with 80%+ training completion)
+
+A6: &quot;EQUIPMENT INSPECTION COMPLIANCE - THIS WEEK&quot;
+B6: =COUNTIF(ABCO_Equipment_Inspections!M:M,&quot;PASS&quot;)/COUNTA(ABCO_Equipment_Inspections!M:M)-1
+   (This calculates pass rate from inspections)
+
+A7: &quot;QUALITY - GRADE A RATE&quot;
+B7: =COUNTIF(ABCO_Quality_Metrics!G:G,&quot;A&quot;)/COUNTA(ABCO_Quality_Metrics!G:G)-1
+   (Percentage of Grade A parts)
+
+A8: &quot;QUALITY - REJECT RATE&quot;
+B8: =COUNTIF(ABCO_Quality_Metrics!G:G,&quot;Reject&quot;)/COUNTA(ABCO_Quality_Metrics!G:G)-1
+   (Percentage of rejected parts)
+
+A9: &quot;AVERAGE PARTS PER HOUR - ALL DISMANTLERS&quot;
+B9: =AVERAGE(ABCO_Production_Metrics!O:O)
+   (Average from parts per hour column)
+
+A10: &quot;DAYS SINCE LAST LOST TIME INJURY&quot;
+B10: =TODAY()-MAX(ABCO_Safety_Incidents!A:A)
+   (Days since last incident)
+
+A12: &quot;🚨 CRITICAL ALERTS&quot;
+A13: =COUNTIF(ABCO_Training_Tracker!T:T,&quot;*Overdue*&quot;) &amp; &quot; employees have overdue training&quot;
+A14: =COUNTIF(ABCO_Equipment_Inspections!M:M,&quot;FAIL&quot;) &amp; &quot; equipment inspections failed this week&quot;
+A15: =COUNTIF(ABCO_Safety_Incidents!R:R,&quot;In Progress&quot;) &amp; &quot; safety corrective actions still open&quot;
+
+===========================================
+DAILY WORKFLOW FOR YOU (15 MINUTES/DAY)
+===========================================
+
+EVERY MORNING (7:00 AM):
+1. Open your Google Sheet on your phone or computer
+2. Go to Dashboard tab - scan the numbers
+3. Click &quot;Equipment Inspections&quot; tab
+   - Are all inspections from yesterday logged?
+   - Any FAIL status? Follow up immediately
+4. Click &quot;Safety Incidents&quot; tab
+   - Any new incidents overnight?
+   - Any corrective actions due today?
+
+RED FLAGS TO WATCH:
+- Training compliance &lt;80% (Someone falling behind)
+- Equipment inspection missed (Safety risk)
+- Quality Grade A rate &lt;70% (Quality problem)
+- Reject rate &gt;3% (Major quality issue)
+- Any &quot;Moderate&quot; or &quot;Severe&quot; safety incident
+
+EVERY MONDAY (30 MINUTES):
+1. Review &quot;Training Tracker&quot; tab
+   - Sort by &quot;Overall Completion %&quot; column
+   - Anyone &lt;80%? Schedule training
+   - Check &quot;Next Required Training&quot; column
+   - Anyone showing &quot;Overdue&quot;? Priority 1
+2. Review &quot;Quality Metrics&quot; tab
+   - Create pivot table: Dismantler Name vs Grade
+   - Who has too many C grades or Rejects?
+   - Schedule coaching or retraining
+3. Review &quot;Production Metrics&quot; tab
+   - Who are your top 3 performers?
+   - Who needs help?
+   - Any patterns (certain bays slower)?
+
+EVERY MONTH (1 HOUR):
+1. Generate reports for management
+2. Identify top performers for recognition
+3. Schedule refresher training as needed
+4. Review safety trends
+5. Update KPIs and goals
+
+===========================================
+HOW TO TRAIN YOUR TEAM ON THIS SYSTEM
+===========================================
+
+SUPERVISORS (Day 1):
+- Show them the Google Sheet
+- Explain: &quot;This helps us be better, not punish anyone&quot;
+- Train on how to log daily inspections
+- Give them edit access to Equipment Inspections tab only
+
+QA INSPECTORS (Day 1):
+- Train on logging quality metrics
+- Emphasize: Grade honestly - this helps dismantlers improve
+- Give them edit access to Quality Metrics tab only
+
+DISMANTLERS (Day 2):
+- Show them their own performance data
+- &quot;This helps ME help YOU - shows me where you need training&quot;
+- Set goals together (e.g., John wants to hit 6 parts/hour)
+
+IMPORTANT: Frame this as &quot;helping us all improve&quot; not &quot;watching you&quot;
+
+===========================================
+GOOGLE SHEETS TIPS FOR YOU
+===========================================
+
+SHARING &amp; PERMISSIONS:
+1. Click &quot;Share&quot; button (top right)
+2. Add supervisors with &quot;Editor&quot; access to specific tabs
+3. Add dismantlers with &quot;Viewer&quot; access only
+4. Keep yourself as &quot;Owner&quot;
+
+PROTECT IMPORTANT DATA:
+1. Right-click on Dashboard tab
+2. Select &quot;Protect sheet&quot;
+3. Set permissions to &quot;Only you can edit&quot;
+4. This prevents accidental changes to formulas
+
+MOBILE ACCESS:
+1. Download Google Sheets app on your phone
+2. Open your tracker
+3. You can view/edit on the go
+4. Check metrics between meetings
+
+COLOR CODING (Makes it visual):
+1. Select cells with percentages
+2. Format → Conditional formatting
+3. Set rules:
+   - Green if &gt;80%
+   - Yellow if 60-80%
+   - Red if &lt;60%
+
+===========================================
+ADVANCED: AUTO-ALERTS (OPTIONAL)
+===========================================
+
+Want emails when critical things happen? Here&#x27;s how:
+
+1. In Google Sheets, click Tools → Script editor
+2. Paste this code:
+
+function checkAlerts() {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(&#x27;Dashboard&#x27;);
+  var training = sheet.getRange(&#x27;B5&#x27;).getValue();
+  
+  if (training &lt; 0.8) {
+    MailApp.sendEmail(
+      &#x27;jonathan@abcoautoparts.com&#x27;,
+      &#x27;⚠️ ABCO Alert: Training Compliance Low&#x27;,
+      &#x27;Training compliance has dropped below 80%. Current: &#x27; + (training*100) + &#x27;%&#x27;
+    );
+  }
+}
+
+3. Click the clock icon to set up trigger
+4. Run this daily at 8 AM
+
+You&#x27;ll get automatic emails when metrics drop below threshold.
+
+===========================================
+YOUR QUESTIONS ANSWERED
+===========================================
+
+Q: How long does this take to maintain daily?
+A: 10-15 minutes once set up. Your supervisors log inspections (5 min), QA logs quality (already doing this work), you review dashboard (5 min).
+
+Q: What if employees don&#x27;t like being tracked?
+A: Frame it right: &quot;This shows me where you need help and training. It&#x27;s how I know you&#x27;re doing great work and how I identify who needs more support.&quot;
+
+Q: Can I customize this?
+A: Yes! Add columns, change formulas, add tabs. It&#x27;s your sheet.
+
+Q: What if I want to track other things?
+A: Easy - just add new columns or create new tabs. Same structure.
+
+Q: How do I back this up?
+A: Google Sheets auto-saves and keeps version history. Go to File → Version history to see all changes.
+
+===========================================
+NEXT STEPS - YOUR ACTION PLAN
+===========================================
+
+WEEK 1 (This Week):
+☐ Set up Google Sheet (30 minutes)
+☐ Load your actual employee roster into Training Tracker
+☐ Train your supervisors on equipment inspection logging
+☐ Start logging inspections daily
+
+WEEK 2:
+☐ Train QA inspectors on quality logging
+☐ Start tracking quality metrics for every part
+☐ Review first week&#x27;s dashboard with leadership
+☐ Identify 1-2 training gaps to address
+
+WEEK 3:
+☐ Add production metrics tracking
+☐ Start tracking parts per hour by employee
+☐ Have 1-on-1 with lowest performer - create improvement plan
+☐ Recognize top performer publicly
+
+WEEK 4:
+☐ Full system running
+☐ First monthly report complete
+☐ Identify trends (training vs. quality, training vs. safety)
+☐ Adjust processes based on data
+
+===========================================
+THE DIFFERENCE THIS MAKES
+===========================================
+
+BEFORE THIS SYSTEM:
+- &quot;I think John is doing well... maybe?&quot;
+- &quot;Did anyone inspect the hoists today?&quot;
+- &quot;Why are we getting complaints on bumpers?&quot;
+- &quot;I need to train someone but who?&quot;
+- &quot;Is our quality improving?&quot;
+
+AFTER THIS SYSTEM:
+- &quot;John&#x27;s at 5.25 parts/hour with 95% Grade A - top performer&quot;
+- &quot;All hoists inspected, Bay 1 needs maintenance&quot;
+- &quot;Lisa&#x27;s bumper reject rate is 5% - needs bumper training&quot;
+- &quot;Robert&#x27;s training is 78% complete and overdue for refresher&quot;
+- &quot;Overall Grade A rate up from 72% to 78% this month&quot;
+
+You move from GUESSING to KNOWING.
+You move from REACTIVE to PROACTIVE.
+You move from CHAOS to CONTROL.
+
+===========================================
+NEED HELP?
+===========================================
+
+If you get stuck setting this up, here&#x27;s what to do:
+
+1. Try YouTube: &quot;How to import CSV to Google Sheets&quot;
+2. Google Sheets has built-in Help (click ? icon)
+3. Your IT person can help with import
+4. Once imported, it&#x27;s easy to maintain
+
+This system will pay for itself in:
+- Fewer quality complaints
+- Better training focus
+- Less equipment downtime
+- Improved safety
+- Higher productivity
+
+You built the resource library. Now you have the tracking system to make sure it actually gets used and makes a difference.
+
+Let&#x27;s get you from &quot;I don&#x27;t know what I don&#x27;t know&quot; to &quot;I know exactly what&#x27;s happening in my operation.&quot;
+
+- Your AI Assistant
+
+P.S. Start simple. Get the Dashboard and Training Tracker running this week. Add the other tabs as you go. Don&#x27;t try to do everything at once.
+</pre>
+</body></html>
