@@ -461,7 +461,78 @@
       font-size: 12px;
       color: #92400e;
     }
-    
+
+    /* Enhanced Part Profile Styles */
+    .profile-info-box {
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-left: 4px solid var(--abco-red);
+      border-radius: 8px;
+      padding: 16px;
+      margin-bottom: 16px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+
+    .profile-info-box h3 {
+      margin: 0 0 10px 0;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-dark);
+      text-transform: none;
+      letter-spacing: normal;
+    }
+
+    .profile-info-box p {
+      margin: 0;
+      font-size: 13px;
+      line-height: 1.6;
+      color: var(--text-light);
+    }
+
+    .profile-section {
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      padding: 20px;
+      margin-bottom: 20px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+
+    .profile-section-title {
+      margin: 0 0 16px 0;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-dark);
+      border-bottom: 2px solid var(--abco-red);
+      padding-bottom: 8px;
+    }
+
+    .grading-box-enhanced {
+      border-radius: 10px;
+      padding: 18px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+      transition: transform 0.2s;
+    }
+
+    .grading-box-enhanced:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+    }
+
+    .image-card {
+      background: #ffffff;
+      border: 1px solid #e5e7eb;
+      border-radius: 10px;
+      padding: 10px;
+      transition: all 0.3s;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+
+    .image-card:hover {
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+      transform: translateY(-4px);
+    }
+
     footer {
       text-align: center;
       padding: 20px;
@@ -993,15 +1064,6 @@
 
   </div>
 
-  <!-- Modal for dynamic part details -->
-  <div id="partDetailModal" class="modal">
-    <div class="modal-content">
-      <span class="close" onclick="closePartDetail()">&times;</span>
-      <h2 id="partModalTitle"></h2>
-      <div id="partModalBody"></div>
-    </div>
-  </div>
-
   <footer>
     ABCO Fridley Auto Parts Master Training Hub v2.0 | Complete Integration: 600+ Parts • Full SOPs • Training • Quizzes • ARA Resources • Equipment Guides • QA Forms • Employee Tracking | Last Updated: October 20, 2024
   </footer>
@@ -1372,7 +1434,7 @@
         return;
       }
       try {
-        const res = await fetch('catalog/parts.json');
+        const res = await fetch('parts.json');
         const json = await res.json();
         Catalog.data = json;
         Catalog.ready = true;
@@ -1425,41 +1487,152 @@
       const modal = document.getElementById('partDetailModal');
       const content = document.getElementById('partDetailContent');
       if (!modal || !content || !part) return;
+
+      // Parse removal steps into a numbered list
+      let removalStepsList = '';
+      if (part.removal_steps) {
+        const steps = part.removal_steps.split(/\d+\./).filter(s => s.trim().length > 0);
+        removalStepsList = steps.map((step, idx) =>
+          `<li><strong>Step ${idx + 1}:</strong> ${step.trim()}</li>`
+        ).join('');
+      }
+
       content.innerHTML = `
-        <h2>${part.part_number} - ${part.part_name || part.name}</h2>
-        <div class="detail-grid">
-          <div>
-            ${part.location ? `<div class="detail-section"><h3>Location</h3><p>${part.location}</p></div>` : ''}
-            ${part.function ? `<div class="detail-section"><h3>Function</h3><p>${part.function}</p></div>` : ''}
-            ${part.how_it_works ? `<div class="detail-section"><h3>How It Works</h3><p>${part.how_it_works}</p></div>` : ''}
-            ${part.tools ? `<div class="detail-section"><h3>Tools Needed</h3><p>${part.tools}</p></div>` : ''}
+        <!-- Part Profile Header -->
+        <div style="background: linear-gradient(135deg, var(--abco-grey) 0%, #1a1a1a 100%); color: white; padding: 24px; border-radius: 12px; margin-bottom: 24px; box-shadow: 0 4px 12px rgba(0,0,0,0.15);">
+          <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 12px;">
+            <div>
+              <div style="font-size: 13px; font-weight: 600; color: var(--abco-red); margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px;">Part Number</div>
+              <h2 style="margin: 0; font-size: 28px; font-weight: 700;">${part.part_number}</h2>
+            </div>
+            ${part.estimated_time ? `<div style="background: var(--abco-red); padding: 8px 16px; border-radius: 6px; text-align: center;">
+              <div style="font-size: 11px; opacity: 0.9; margin-bottom: 2px;">Est. Time</div>
+              <div style="font-size: 16px; font-weight: 700;">${part.estimated_time}</div>
+            </div>` : ''}
           </div>
-          <div>
-            ${part.removal_steps ? `<div class="detail-section"><h3>Removal Steps</h3><p>${part.removal_steps}</p></div>` : ''}
-            ${part.troubleshooting ? `<div class="detail-section"><h3>Troubleshooting</h3><p>${part.troubleshooting}</p></div>` : ''}
-            ${part.estimated_time ? `<div class="detail-section"><h3>Estimated Removal Time</h3><p>${part.estimated_time}</p></div>` : ''}
+          <h3 style="margin: 0 0 8px 0; font-size: 20px; font-weight: 600; color: #fff;">${part.part_name || part.name}</h3>
+          ${part.location ? `<div style="font-size: 14px; opacity: 0.85; line-height: 1.5;"><strong>📍 Location:</strong> ${part.location}</div>` : ''}
+        </div>
+
+        <!-- Quick Reference Card -->
+        <div style="background: #f8f9fa; border-left: 4px solid var(--abco-red); padding: 16px; border-radius: 8px; margin-bottom: 24px;">
+          <h3 style="margin: 0 0 12px 0; font-size: 14px; font-weight: 700; text-transform: uppercase; color: var(--text-dark);">⚡ Quick Reference</h3>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; font-size: 13px;">
+            ${part.tools ? `<div><strong>🔧 Tools:</strong><br>${part.tools}</div>` : ''}
+            ${part.estimated_time ? `<div><strong>⏱️ Time:</strong><br>${part.estimated_time}</div>` : ''}
+            ${part.upsell ? `<div><strong>💡 Related Parts:</strong><br>${part.upsell}</div>` : ''}
           </div>
         </div>
-        <div class="section-header" style="margin-top:20px;">Quality & Grading Standards</div>
-        <div class="detail-grid">
+
+        <!-- Main Information Grid -->
+        <div class="detail-grid" style="margin-bottom: 24px;">
           <div>
-            ${part.good_criteria ? `<div class="grading-box" style="background:#d1fae5;border-left-color:#10b981;"><h4>GOOD Grade</h4><p>${part.good_criteria}</p></div>` : ''}
+            ${part.function ? `
+              <div class="profile-info-box">
+                <h3>🎯 Function & Purpose</h3>
+                <p>${part.function}</p>
+              </div>
+            ` : ''}
+            ${part.how_it_works ? `
+              <div class="profile-info-box">
+                <h3>⚙️ How It Works</h3>
+                <p>${part.how_it_works}</p>
+              </div>
+            ` : ''}
           </div>
           <div>
-            ${part.bad_criteria ? `<div class="grading-box" style="background:#fee2e2;border-left-color:#ef4444;"><h4>BAD / Routes to Scrap</h4><p>${part.bad_criteria}</p></div>` : ''}
+            ${part.troubleshooting ? `
+              <div class="profile-info-box" style="background: #fef3c7; border-left-color: #f59e0b;">
+                <h3>🔍 Troubleshooting</h3>
+                <p>${part.troubleshooting}</p>
+              </div>
+            ` : ''}
+            ${part.safety_tip ? `
+              <div class="profile-info-box" style="background: #fee2e2; border-left-color: #ef4444;">
+                <h3>⚠️ Safety Tip</h3>
+                <p>${part.safety_tip}</p>
+              </div>
+            ` : ''}
           </div>
         </div>
-        <div class="section-header" style="margin-top:20px;">Safety & Efficiency</div>
-        ${part.safety_tip ? `<div class="spec-row"><div class="spec-label">Safety Tip</div><div class="spec-value">${part.safety_tip}</div></div>` : ''}
-        ${part.efficiency_tip ? `<div class="spec-row"><div class="spec-label">Efficiency Tip</div><div class="spec-value">${part.efficiency_tip}</div></div>` : ''}
-        ${part.upsell ? `<div class="spec-row"><div class="spec-label">Upsell</div><div class="spec-value">${part.upsell}</div></div>` : ''}
-        <div class="section-header" style="margin-top:20px;">Images</div>
-        <div class="detail-grid">
-          <div>${part.real_image ? `<img src="${part.real_image}" alt="${part.name}" onerror="this.onerror=null;this.src='catalog/assets/placeholder.png';" style="max-width:100%;border:1px solid #ddd;border-radius:8px;">` : ''}</div>
-          <div>${part.diagram_image ? `<img src="${part.diagram_image}" alt="${part.name} Diagram" onerror="this.onerror=null;this.src='catalog/assets/placeholder.png';" style="max-width:100%;border:1px solid #ddd;border-radius:8px;">` : ''}</div>
-          <div>${part.good_example_image ? `<img src="${part.good_example_image}" alt="Good Example" onerror="this.onerror=null;this.src='catalog/assets/placeholder.png';" style="max-width:100%;border:1px solid #ddd;border-radius:8px;">` : ''}</div>
-          <div>${part.bad_example_image ? `<img src="${part.bad_example_image}" alt="Bad Example" onerror="this.onerror=null;this.src='catalog/assets/placeholder.png';" style="max-width:100%;border:1px solid #ddd;border-radius:8px;">` : ''}</div>
+
+        <!-- Removal Procedure -->
+        ${part.removal_steps ? `
+          <div class="profile-section">
+            <h3 class="profile-section-title">📋 Removal Procedure</h3>
+            <div class="profile-info-box">
+              <ol style="margin: 0; padding-left: 20px; line-height: 1.8;">
+                ${removalStepsList}
+              </ol>
+            </div>
+            ${part.efficiency_tip ? `
+              <div style="background: #dbeafe; border-left: 4px solid #3b82f6; padding: 12px; border-radius: 6px; margin-top: 12px; font-size: 13px;">
+                <strong>💡 Pro Tip:</strong> ${part.efficiency_tip}
+              </div>
+            ` : ''}
+          </div>
+        ` : ''}
+
+        <!-- Quality Grading Standards -->
+        <div class="profile-section">
+          <h3 class="profile-section-title">✓ Quality & Grading Standards</h3>
+          <div class="detail-grid">
+            ${part.good_criteria ? `
+              <div class="grading-box-enhanced" style="background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%); border-left: 5px solid #10b981;">
+                <h4 style="margin: 0 0 10px 0; font-size: 16px; color: #065f46; display: flex; align-items: center; gap: 8px;">
+                  <span style="font-size: 24px;">✓</span> GOOD Grade
+                </h4>
+                <p style="margin: 0; color: #064e3b; font-size: 13px; line-height: 1.6;">${part.good_criteria}</p>
+              </div>
+            ` : ''}
+            ${part.bad_criteria ? `
+              <div class="grading-box-enhanced" style="background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%); border-left: 5px solid #ef4444;">
+                <h4 style="margin: 0 0 10px 0; font-size: 16px; color: #991b1b; display: flex; align-items: center; gap: 8px;">
+                  <span style="font-size: 24px;">✗</span> BAD Grade - Routes to Scrap
+                </h4>
+                <p style="margin: 0; color: #7f1d1d; font-size: 13px; line-height: 1.6;">${part.bad_criteria}</p>
+              </div>
+            ` : ''}
+          </div>
         </div>
+
+        <!-- Image Gallery -->
+        <div class="profile-section">
+          <h3 class="profile-section-title">📸 Image Gallery</h3>
+          <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px;">
+            ${part.real_image ? `
+              <div class="image-card">
+                <img src="${part.real_image}" alt="${part.name}" onerror="this.onerror=null;this.src='catalog/assets/placeholder.png';" style="width: 100%; height: 200px; object-fit: cover; border-radius: 8px; margin-bottom: 8px;">
+                <div style="text-align: center; font-size: 12px; font-weight: 600; color: var(--text-light);">Real Part Image</div>
+              </div>
+            ` : ''}
+            ${part.diagram_image ? `
+              <div class="image-card">
+                <img src="${part.diagram_image}" alt="${part.name} Diagram" onerror="this.onerror=null;this.src='catalog/assets/placeholder.png';" style="width: 100%; height: 200px; object-fit: cover; border-radius: 8px; margin-bottom: 8px;">
+                <div style="text-align: center; font-size: 12px; font-weight: 600; color: var(--text-light);">Technical Diagram</div>
+              </div>
+            ` : ''}
+            ${part.good_example_image ? `
+              <div class="image-card">
+                <img src="${part.good_example_image}" alt="Good Example" onerror="this.onerror=null;this.src='catalog/assets/placeholder.png';" style="width: 100%; height: 200px; object-fit: cover; border-radius: 8px; margin-bottom: 8px;">
+                <div style="text-align: center; font-size: 12px; font-weight: 600; color: #10b981;">✓ Good Example</div>
+              </div>
+            ` : ''}
+            ${part.bad_example_image ? `
+              <div class="image-card">
+                <img src="${part.bad_example_image}" alt="Bad Example" onerror="this.onerror=null;this.src='catalog/assets/placeholder.png';" style="width: 100%; height: 200px; object-fit: cover; border-radius: 8px; margin-bottom: 8px;">
+                <div style="text-align: center; font-size: 12px; font-weight: 600; color: #ef4444;">✗ Bad Example</div>
+              </div>
+            ` : ''}
+          </div>
+        </div>
+
+        ${part.upsell ? `
+          <div class="profile-section" style="background: linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%); border-left: 4px solid #3b82f6;">
+            <h3 style="margin: 0 0 10px 0; font-size: 14px; font-weight: 700; color: #1e40af;">🔗 Related / Upsell Parts</h3>
+            <p style="margin: 0; font-size: 13px; color: #1e3a8a;">${part.upsell}</p>
+          </div>
+        ` : ''}
       `;
       modal.style.display = 'flex';
     }
